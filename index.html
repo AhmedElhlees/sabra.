@@ -1,0 +1,1675 @@
+# The file is too large to write in one go. Let's break it into parts.
+# First, let's write the HTML head and CSS part
+
+html_part1 = '''<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#d4a745">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>ابن الصبرة POS | نقطة البيع الذكية</title>
+    
+    <!-- Tesseract.js for OCR -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    
+    <style>
+        /* ═══════════════════════════════════════════════════════════════
+           IBN AL-SABRAH POS v4.1 — PHASE 3 COMPLETE
+           OCR · Quick Commands · Worker Integration · Glassmorphism
+           Developer: Ahmed Al-Helees | 0592753736
+        ═══════════════════════════════════════════════════════════════ */
+
+        :root {
+            --gold:          #d4a745;
+            --gold-hover:    #c4963a;
+            --gold-dim:      rgba(212,167,69,.12);
+            --gold-glow:     0 0 20px rgba(212,167,69,.25);
+            --bg:            #0a0a0a;
+            --surface:       #111111;
+            --surface2:      #1a1a1a;
+            --surface3:      #222222;
+            --glass:         rgba(255,255,255,.04);
+            --glass-border:  rgba(255,255,255,.08);
+            --glass-hover:   rgba(255,255,255,.08);
+            --border:        #2a2a2a;
+            --border2:       #383838;
+            --text:          #f0f0f0;
+            --text-dim:      #999;
+            --text-muted:    #666;
+            --danger:        #e74c3c;
+            --danger-dim:    rgba(231,76,60,.12);
+            --success:       #2ecc71;
+            --success-dim:   rgba(46,204,113,.12);
+            --info:          #3498db;
+            --info-dim:      rgba(52,152,219,.12);
+            --warn:          #f39c12;
+            --warn-dim:      rgba(243,156,18,.12);
+            --purple:        #8e44ad;
+            --purple-light:  #bb86fc;
+            
+            --header-h:      56px;
+            --bottom-h:      72px;
+            --radius-sm:     12px;
+            --radius:        16px;
+            --radius-lg:     24px;
+            --transition:    .2s cubic-bezier(.4,0,.2,1);
+            --shadow-lg:     0 8px 32px rgba(0,0,0,.6);
+        }
+
+        *, *::before, *::after { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+            -webkit-tap-highlight-color: transparent;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', -apple-system, Tahoma, sans-serif;
+            touch-action: pan-y;
+        }
+
+        #posApp {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg);
+            overflow: hidden;
+        }
+
+        /* ── HEADER ── */
+        #posHeader {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            height: var(--header-h);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 14px;
+            gap: 10px;
+            background: linear-gradient(180deg, 
+                rgba(17,17,17,.95) 0%, 
+                rgba(17,17,17,.85) 100%);
+            backdrop-filter: blur(20px) saturate(1.5);
+            -webkit-backdrop-filter: blur(20px) saturate(1.5);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        
+        .brand-icon {
+            width: 36px; height: 36px;
+            background: linear-gradient(135deg, var(--gold), #8b6914);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px; font-weight: 900;
+            color: #0a0a0a;
+            box-shadow: var(--gold-glow);
+        }
+        
+        .brand-title {
+            font-size: 15px; font-weight: 700;
+            color: var(--gold);
+            white-space: nowrap;
+        }
+
+        .header-search {
+            flex: 1;
+            max-width: 280px;
+            position: relative;
+        }
+        
+        .header-search input {
+            width: 100%;
+            padding: 8px 14px 8px 36px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border2);
+            background: var(--surface2);
+            color: var(--text);
+            font-size: 14px;
+            outline: none;
+            transition: var(--transition);
+        }
+        
+        .header-search input:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px var(--gold-dim);
+        }
+        
+        .header-search::before {
+            content: '🔍';
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 14px;
+            opacity: .5;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .header-btn {
+            background: var(--surface2);
+            border: 1px solid var(--border2);
+            color: var(--text-dim);
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+        
+        .header-btn:hover {
+            background: var(--gold-dim);
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        /* ── QUICK COMMAND BAR ── */
+        #quickCommandBar {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 90;
+            width: 90%;
+            max-width: 500px;
+            display: none;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            background: linear-gradient(135deg, rgba(17,17,17,.95), rgba(26,26,26,.95));
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--gold);
+            border-radius: var(--radius);
+            box-shadow: var(--gold-glow), var(--shadow-lg);
+            animation: slideUp .3s ease;
+        }
+        
+        #quickCommandBar.active { display: flex; }
+        
+        #quickCommandBar input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text);
+            font-size: 14px;
+            outline: none;
+            padding: 4px;
+        }
+        
+        #quickCommandBar input::placeholder { color: var(--text-muted); }
+        
+        .qc-btn {
+            background: var(--gold);
+            color: #0a0a0a;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .qc-btn:hover {
+            transform: scale(1.05);
+            box-shadow: var(--gold-glow);
+        }
+        
+        .qc-hint {
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--surface2);
+            border: 1px solid var(--border2);
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-size: 11px;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateX(-50%) translateY(20px); }
+            to { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+
+        /* ── MAIN LAYOUT ── */
+        #posMain {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        #productsArea {
+            flex: 0 0 70%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        #categoryStrip {
+            flex-shrink: 0;
+            display: flex;
+            gap: 8px;
+            padding: 10px 14px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            background: linear-gradient(180deg, var(--surface) 0%, transparent 100%);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        
+        #categoryStrip::-webkit-scrollbar { display: none; }
+
+        .cat-chip {
+            flex-shrink: 0;
+            padding: 6px 16px;
+            border-radius: 20px;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            color: var(--text-dim);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+        
+        .cat-chip:hover, .cat-chip.active {
+            background: var(--gold-dim);
+            border-color: var(--gold);
+            color: var(--gold);
+            box-shadow: var(--gold-glow);
+        }
+
+        #productsContainer {
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 0 0 20px;
+            scrollbar-width: thin;
+            scrollbar-color: var(--border2) transparent;
+        }
+        
+        #productsContainer::-webkit-scrollbar { width: 3px; }
+        #productsContainer::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+        .category-row { margin-bottom: 16px; }
+        
+        .category-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 14px 8px;
+            position: sticky;
+            top: 0;
+            background: linear-gradient(180deg, var(--surface) 80%, transparent 100%);
+            z-index: 40;
+        }
+        
+        .category-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--gold);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .category-count {
+            font-size: 11px;
+            color: var(--text-muted);
+            background: var(--surface2);
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+
+        .products-scroll-row {
+            display: flex;
+            gap: 10px;
+            padding: 4px 14px 12px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            scroll-snap-type: x mandatory;
+            scroll-padding: 14px;
+        }
+        
+        .products-scroll-row::-webkit-scrollbar { display: none; }
+
+        .product-card {
+            flex: 0 0 140px;
+            scroll-snap-align: start;
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+        }
+        
+        .product-card:hover {
+            background: var(--glass-hover);
+            border-color: var(--gold);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg), var(--gold-glow);
+        }
+        
+        .product-card:active { transform: scale(.96); }
+
+        .product-image {
+            width: 100%;
+            height: 100px;
+            background: linear-gradient(135deg, var(--surface2), var(--surface3));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .product-image::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, transparent 60%, rgba(0,0,0,.6) 100%);
+        }
+
+        .product-badge {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            background: var(--danger);
+            color: #fff;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 8px;
+            z-index: 2;
+        }
+        
+        .product-badge.low { background: var(--warn); }
+
+        .product-info { padding: 8px 10px; }
+        
+        .product-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 4px;
+        }
+        
+        .product-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .product-price {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--gold);
+        }
+        
+        .product-unit {
+            font-size: 10px;
+            color: var(--text-muted);
+        }
+
+        .add-btn {
+            position: absolute;
+            bottom: 8px;
+            left: 8px;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--gold);
+            color: #0a0a0a;
+            border: none;
+            font-size: 18px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 2px 8px rgba(212,167,69,.3);
+        }
+        
+        .add-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(212,167,69,.5);
+        }
+
+        /* ── CART DRAWER ── */
+        #cartDrawer {
+            flex: 0 0 30%;
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(180deg, var(--surface2) 0%, var(--surface) 100%);
+            border-top: 1px solid var(--glass-border);
+            position: relative;
+            transition: flex-basis var(--transition);
+        }
+
+        #cartDrawer.expanded { flex: 0 0 55%; }
+
+        .drawer-handle {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            padding: 8px 0 4px;
+            cursor: pointer;
+        }
+        
+        .drawer-handle-bar {
+            width: 40px;
+            height: 4px;
+            background: var(--border2);
+            border-radius: 2px;
+            transition: var(--transition);
+        }
+        
+        .drawer-handle:hover .drawer-handle-bar { background: var(--gold); }
+
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 14px 8px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .cart-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .cart-count {
+            background: var(--gold);
+            color: #0a0a0a;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+        
+        .cart-clear {
+            background: var(--danger-dim);
+            color: var(--danger);
+            border: 1px solid rgba(231,76,60,.2);
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .cart-clear:hover {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        #cartItems {
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 8px 14px;
+            scrollbar-width: thin;
+        }
+        
+        #cartItems::-webkit-scrollbar { width: 3px; }
+        #cartItems::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+        .cart-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            margin-bottom: 8px;
+            transition: var(--transition);
+        }
+        
+        .cart-item:hover {
+            background: var(--glass-hover);
+            border-color: var(--border2);
+        }
+
+        .cart-item-img {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: var(--surface3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+
+        .cart-item-details {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .cart-item-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .cart-item-price {
+            font-size: 12px;
+            color: var(--gold);
+            font-weight: 600;
+        }
+
+        .cart-item-qty {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        
+        .qty-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--surface3);
+            border: 1px solid var(--border2);
+            color: var(--text);
+            font-size: 14px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .qty-btn:hover {
+            background: var(--gold);
+            color: #0a0a0a;
+            border-color: var(--gold);
+        }
+        
+        .qty-value {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text);
+            min-width: 24px;
+            text-align: center;
+        }
+
+        .cart-item-remove {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 16px;
+            cursor: pointer;
+            padding: 4px;
+            transition: var(--transition);
+        }
+        
+        .cart-item-remove:hover { color: var(--danger); }
+
+        .cart-empty {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 20px;
+            color: var(--text-muted);
+            text-align: center;
+        }
+        
+        .cart-empty-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+            opacity: .3;
+        }
+        
+        .cart-empty-text { font-size: 14px; }
+
+        .cart-footer {
+            padding: 12px 14px;
+            background: linear-gradient(0deg, var(--surface) 0%, var(--surface2) 100%);
+            border-top: 1px solid var(--border);
+        }
+
+        .cart-summary {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .cart-summary-label {
+            font-size: 13px;
+            color: var(--text-dim);
+        }
+        
+        .cart-summary-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--gold);
+        }
+
+        .cart-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .btn-checkout {
+            flex: 1;
+            padding: 14px;
+            border-radius: var(--radius);
+            background: linear-gradient(135deg, var(--gold), #b8941f);
+            color: #0a0a0a;
+            border: none;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 16px rgba(212,167,69,.3);
+        }
+        
+        .btn-checkout:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 24px rgba(212,167,69,.4);
+        }
+        
+        .btn-checkout:active { transform: scale(.98); }
+
+        .btn-hold {
+            padding: 14px 20px;
+            border-radius: var(--radius);
+            background: var(--surface3);
+            color: var(--text-dim);
+            border: 1px solid var(--border2);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .btn-hold:hover {
+            background: var(--border2);
+            color: var(--text);
+        }
+
+        /* ── MODALS ── */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.8);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all .3s ease;
+        }
+        
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .payment-sheet {
+            width: 100%;
+            max-width: 500px;
+            background: var(--surface);
+            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+            padding: 20px;
+            transform: translateY(100%);
+            transition: transform .3s cubic-bezier(.4,0,.2,1);
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+        
+        .modal-overlay.active .payment-sheet {
+            transform: translateY(0);
+        }
+
+        .sheet-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .sheet-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--gold);
+        }
+        
+        .sheet-close {
+            background: var(--surface2);
+            border: 1px solid var(--border2);
+            color: var(--text-dim);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+        
+        .sheet-close:hover {
+            background: var(--danger-dim);
+            color: var(--danger);
+        }
+
+        .payment-total {
+            text-align: center;
+            padding: 20px;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            margin-bottom: 20px;
+        }
+        
+        .payment-total-label {
+            font-size: 13px;
+            color: var(--text-dim);
+            margin-bottom: 4px;
+        }
+        
+        .payment-total-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--gold);
+        }
+
+        .payment-methods {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .pay-method {
+            padding: 14px;
+            border-radius: var(--radius-sm);
+            background: var(--surface2);
+            border: 2px solid var(--border);
+            color: var(--text);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .pay-method:hover {
+            border-color: var(--gold);
+            background: var(--gold-dim);
+        }
+        
+        .pay-method.active {
+            border-color: var(--gold);
+            background: var(--gold-dim);
+            color: var(--gold);
+        }
+        
+        .pay-method-icon { font-size: 24px; }
+
+        .customer-select {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border2);
+            background: var(--surface2);
+            color: var(--text);
+            font-size: 14px;
+            margin-bottom: 16px;
+            outline: none;
+        }
+        
+        .customer-select:focus { border-color: var(--gold); }
+
+        .btn-confirm-pay {
+            width: 100%;
+            padding: 16px;
+            border-radius: var(--radius);
+            background: linear-gradient(135deg, var(--success), #27ae60);
+            color: #fff;
+            border: none;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 4px 16px rgba(46,204,113,.3);
+        }
+        
+        .btn-confirm-pay:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 24px rgba(46,204,113,.4);
+        }
+
+        /* ── OCR MODAL ── */
+        .ocr-preview {
+            width: 100%;
+            height: 200px;
+            background: var(--surface2);
+            border: 2px dashed var(--border2);
+            border-radius: var(--radius);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 16px;
+            cursor: pointer;
+            transition: var(--transition);
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .ocr-preview:hover {
+            border-color: var(--gold);
+            background: var(--gold-dim);
+        }
+        
+        .ocr-preview.has-image {
+            border-style: solid;
+            border-color: var(--gold);
+        }
+        
+        .ocr-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .ocr-preview-text {
+            color: var(--text-muted);
+            font-size: 14px;
+            text-align: center;
+        }
+        
+        .ocr-preview-icon {
+            font-size: 48px;
+            opacity: .5;
+        }
+
+        .ocr-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        
+        .ocr-actions button {
+            flex: 1;
+            padding: 12px;
+            border-radius: var(--radius-sm);
+            background: var(--surface2);
+            border: 1px solid var(--border2);
+            color: var(--text);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .ocr-actions button:hover {
+            background: var(--gold-dim);
+            border-color: var(--gold);
+        }
+        
+        .ocr-actions button:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .ocr-result {
+            background: var(--surface2);
+            border: 1px solid var(--border2);
+            border-radius: var(--radius-sm);
+            padding: 12px;
+            margin-bottom: 16px;
+            min-height: 60px;
+            font-size: 14px;
+            color: var(--text);
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        
+        .ocr-result:empty::before {
+            content: 'النص المستخرج سيظهر هنا...';
+            color: var(--text-muted);
+        }
+
+        .ocr-progress {
+            width: 100%;
+            height: 4px;
+            background: var(--border);
+            border-radius: 2px;
+            margin-bottom: 16px;
+            overflow: hidden;
+            display: none;
+        }
+        
+        .ocr-progress.active { display: block; }
+        
+        .ocr-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--gold), #b8941f);
+            border-radius: 2px;
+            transition: width .3s ease;
+            width: 0%;
+        }
+
+        .ocr-amount-field {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        
+        .ocr-amount-field label {
+            font-size: 14px;
+            color: var(--text-dim);
+            white-space: nowrap;
+        }
+        
+        .ocr-amount-field input {
+            flex: 1;
+            padding: 12px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border2);
+            background: var(--surface2);
+            color: var(--gold);
+            font-size: 18px;
+            font-weight: 700;
+            text-align: center;
+            outline: none;
+        }
+        
+        .ocr-amount-field input:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px var(--gold-dim);
+        }
+
+        /* ── REPORTS PANEL ── */
+        #reportsPanel {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        #reportsPanel.active { display: flex; }
+
+        .reports-container {
+            width: 100%;
+            max-width: 600px;
+            max-height: 90vh;
+            background: linear-gradient(180deg, var(--surface) 0%, var(--surface2) 100%);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .reports-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            background: linear-gradient(90deg, var(--gold-dim), transparent);
+        }
+        
+        .reports-header h2 {
+            color: var(--gold);
+            font-size: 18px;
+            margin: 0;
+        }
+        
+        .reports-close {
+            background: var(--surface2);
+            border: 1px solid var(--border2);
+            color: var(--text-dim);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            transition: var(--transition);
+        }
+        
+        .reports-close:hover {
+            background: var(--danger-dim);
+            color: var(--danger);
+        }
+
+        .reports-tabs {
+            display: flex;
+            gap: 4px;
+            padding: 10px 16px;
+            border-bottom: 1px solid var(--border);
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        
+        .reports-tabs::-webkit-scrollbar { display: none; }
+        
+        .report-tab {
+            padding: 8px 16px;
+            border-radius: 20px;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            color: var(--text-dim);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        
+        .report-tab:hover, .report-tab.active {
+            background: var(--gold-dim);
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        .reports-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 20px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .report-section { display: none; }
+        .report-section.active { display: block; }
+
+        .report-card {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+        
+        .report-card h3 {
+            color: var(--gold);
+            font-size: 14px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .report-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        
+        .report-stat {
+            background: var(--surface2);
+            border-radius: var(--radius-sm);
+            padding: 12px;
+            text-align: center;
+        }
+        
+        .report-stat-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--gold);
+        }
+        
+        .report-stat-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .report-btn {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            border-radius: var(--radius-sm);
+            background: linear-gradient(135deg, var(--info), #2980b9);
+            color: #fff;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .report-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(52,152,219,.3);
+        }
+        
+        .report-btn:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .backup-actions-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        
+        .backup-action-btn {
+            padding: 14px;
+            border-radius: var(--radius-sm);
+            background: var(--surface2);
+            border: 1px solid var(--border2);
+            color: var(--text);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .backup-action-btn:hover {
+            background: var(--gold-dim);
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+        
+        .backup-action-btn .icon { font-size: 24px; }
+
+        .worker-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: var(--info-dim);
+            border: 1px solid rgba(52,152,219,.2);
+            border-radius: var(--radius-sm);
+            margin-bottom: 12px;
+            font-size: 13px;
+            color: var(--info);
+        }
+        
+        .worker-status.ready {
+            background: var(--success-dim);
+            border-color: rgba(46,204,113,.2);
+            color: var(--success);
+        }
+        
+        .worker-status.error {
+            background: var(--danger-dim);
+            border-color: rgba(231,76,60,.2);
+            color: var(--danger);
+        }
+
+        /* ── TOASTS ── */
+        #toastContainer {
+            position: fixed;
+            top: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+        }
+        
+        .toast {
+            background: var(--surface2);
+            border: 1px solid var(--border2);
+            border-radius: var(--radius);
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: var(--shadow-lg);
+            animation: toastSlide .3s ease;
+            min-width: 200px;
+            pointer-events: auto;
+        }
+        
+        .toast.success { border-color: var(--success); }
+        .toast.error { border-color: var(--danger); }
+        .toast.warn { border-color: var(--warn); }
+        .toast.info { border-color: var(--info); }
+        
+        @keyframes toastSlide {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── RESPONSIVE ── */
+        @media (min-width: 768px) {
+            #posMain { flex-direction: row; }
+            #productsArea {
+                flex: 0 0 65%;
+                height: 100%;
+            }
+            #cartDrawer {
+                flex: 0 0 35%;
+                height: 100%;
+                border-top: none;
+                border-right: 1px solid var(--glass-border);
+            }
+            .product-card { flex: 0 0 160px; }
+            .product-image { height: 120px; }
+        }
+
+        @media (max-width: 360px) {
+            .product-card { flex: 0 0 120px; }
+            .product-image { height: 80px; }
+            .brand-title { display: none; }
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border2);
+            border-top-color: var(--gold);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 40px auto;
+        }
+        
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+'''
+
+with open('/mnt/agents/output/ibnalsabrah-pos-ui-v4.1.html', 'w', encoding='utf-8') as f:
+    f.write(html_part1)
+
+print("Part 1 written successfully")
+print(f"Size: {len(html_part1):,} chars")
+
+# Continue writing the HTML body and JavaScript
+
+html_part2 = '''
+<div id="posApp">
+    <!-- HEADER -->
+    <header id="posHeader">
+        <div class="header-brand">
+            <div class="brand-icon">ا</div>
+            <div class="brand-title">ابن الصبرة POS</div>
+        </div>
+        <div class="header-search">
+            <input type="text" id="searchInput" placeholder="ابحث عن صنف..." autocomplete="off">
+        </div>
+        <div class="header-actions">
+            <button class="header-btn" id="btnOCR" title="مسح إشعار بنكي">📷</button>
+            <button class="header-btn" id="btnQuickCmd" title="أمر سريع">⚡</button>
+            <button class="header-btn" id="btnReports" title="التقارير والنسخ الاحتياطي">📊</button>
+            <button class="header-btn" id="btnSync" title="مزامنة">🔄</button>
+            <button class="header-btn" id="btnSettings" title="الإعدادات">⚙️</button>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main id="posMain">
+        <!-- PRODUCTS AREA (70%) -->
+        <section id="productsArea">
+            <div id="categoryStrip">
+                <span class="cat-chip active" data-cat="all">الكل</span>
+            </div>
+            <div id="productsContainer">
+                <div class="loading-spinner"></div>
+            </div>
+        </section>
+
+        <!-- CART DRAWER (30%) -->
+        <aside id="cartDrawer">
+            <div class="drawer-handle" id="drawerHandle">
+                <div class="drawer-handle-bar"></div>
+            </div>
+            <div class="cart-header">
+                <div class="cart-title">
+                    🛒 السلة
+                    <span class="cart-count" id="cartCount">0</span>
+                </div>
+                <button class="cart-clear" id="btnClearCart">إفراغ</button>
+            </div>
+            <div id="cartItems">
+                <div class="cart-empty">
+                    <div class="cart-empty-icon">🛒</div>
+                    <div class="cart-empty-text">السلة فارغة<br>اضغط على أي صنف لإضافته</div>
+                </div>
+            </div>
+            <div class="cart-footer">
+                <div class="cart-summary">
+                    <span class="cart-summary-label">الإجمالي</span>
+                    <span class="cart-summary-value" id="cartTotal">0.00 ₪</span>
+                </div>
+                <div class="cart-actions">
+                    <button class="btn-checkout" id="btnCheckout">💳 إتمام البيع</button>
+                    <button class="btn-hold" id="btnHold" title="تعليق الفاتورة">⏸️</button>
+                </div>
+            </div>
+        </aside>
+    </main>
+</div>
+
+<!-- QUICK COMMAND BAR -->
+<div id="quickCommandBar">
+    <div class="qc-hint">مثال: "صرف 100 كهرباء" أو "قبض 500 من محمد"</div>
+    <input type="text" id="quickCommandInput" placeholder="اكتب الأمر السريع هنا...">
+    <button class="qc-btn" id="btnExecuteCmd">تنفيذ</button>
+    <button class="qc-btn" id="btnCloseCmd" style="background:var(--surface3);color:var(--text-dim);">إلغاء</button>
+</div>
+
+<!-- OCR SCANNER MODAL -->
+<div class="modal-overlay" id="ocrModal">
+    <div class="payment-sheet">
+        <div class="sheet-header">
+            <div class="sheet-title">📷 مسح إشعار بنكي</div>
+            <button class="sheet-close" id="btnCloseOCR">✕</button>
+        </div>
+        
+        <div class="ocr-preview" id="ocrPreview">
+            <span class="ocr-preview-icon">📷</span>
+            <span class="ocr-preview-text">اضغط لالتقاط صورة أو اختر من المعرض</span>
+        </div>
+        <input type="file" id="ocrFileInput" accept="image/*" capture="environment" style="display:none;">
+        
+        <div class="ocr-progress" id="ocrProgress">
+            <div class="ocr-progress-bar" id="ocrProgressBar"></div>
+        </div>
+        
+        <div class="ocr-actions">
+            <button id="btnCamera">📷 الكاميرا</button>
+            <button id="btnGallery">🖼️ المعرض</button>
+            <button id="btnScanOCR" disabled>🔍 مسح</button>
+        </div>
+        
+        <div class="ocr-result" id="ocrResult"></div>
+        
+        <div class="ocr-amount-field">
+            <label>💰 المبلغ المستخرج:</label>
+            <input type="number" id="ocrAmount" placeholder="0.00" step="0.01">
+        </div>
+        
+        <button class="btn-confirm-pay" id="btnApplyOCR" style="background: linear-gradient(135deg, var(--gold), #b8941f); color: #0a0a0a;">
+            ✅ تطبيق المبلغ في الدفع
+        </button>
+    </div>
+</div>
+
+<!-- PAYMENT MODAL -->
+<div class="modal-overlay" id="paymentModal">
+    <div class="payment-sheet">
+        <div class="sheet-header">
+            <div class="sheet-title">💳 إتمام الدفع</div>
+            <button class="sheet-close" id="btnClosePayment">✕</button>
+        </div>
+        <div class="payment-total">
+            <div class="payment-total-label">المبلغ الإجمالي</div>
+            <div class="payment-total-value" id="paymentTotal">0.00 ₪</div>
+        </div>
+        <div class="ocr-amount-field" style="margin-bottom: 10px;">
+            <label>💰 المبلغ المدفوع:</label>
+            <input type="number" id="paidAmount" placeholder="0.00" step="0.01">
+        </div>
+        <div style="text-align: center; margin-bottom: 16px; font-size: 13px; color: var(--text-dim);">
+            الباقي: <span id="changeAmount" style="color: var(--success); font-weight: 700;">0.00 ₪</span>
+        </div>
+        <select class="customer-select" id="paymentCustomer">
+            <option value="">-- عميل نقدي --</option>
+        </select>
+        <div class="payment-methods">
+            <button class="pay-method active" data-method="cash">
+                <span class="pay-method-icon">💵</span><span>نقدي</span>
+            </button>
+            <button class="pay-method" data-method="credit">
+                <span class="pay-method-icon">💳</span><span>آجل</span>
+            </button>
+            <button class="pay-method" data-method="bank-palestine">
+                <span class="pay-method-icon">🏦</span><span>بنك فلسطين</span>
+            </button>
+            <button class="pay-method" data-method="bank-alquds">
+                <span class="pay-method-icon">🏛️</span><span>بنك القدس</span>
+            </button>
+            <button class="pay-method" data-method="palpay">
+                <span class="pay-method-icon">📱</span><span>PalPay</span>
+            </button>
+            <button class="pay-method" data-method="jawwal">
+                <span class="pay-method-icon">📲</span><span>جوال</span>
+            </button>
+        </div>
+        <button class="btn-confirm-pay" id="btnConfirmPay">✅ تأكيد وطباعة</button>
+    </div>
+</div>
+
+<!-- REPORTS & BACKUP PANEL -->
+<div id="reportsPanel">
+    <div class="reports-container">
+        <div class="reports-header">
+            <h2>📊 التقارير والنسخ الاحتياطي</h2>
+            <button class="reports-close" id="btnCloseReports">✕</button>
+        </div>
+        
+        <div class="worker-status" id="workerStatus">
+            <span>⏳</span> جاري تهيئة المحرك...
+        </div>
+        
+        <div class="reports-tabs">
+            <span class="report-tab active" data-tab="reports">التقارير</span>
+            <span class="report-tab" data-tab="backup">النسخ الاحتياطي</span>
+            <span class="report-tab" data-tab="analytics">التحليلات</span>
+        </div>
+        
+        <div class="reports-body">
+            <!-- Reports Tab -->
+            <div class="report-section active" id="tab-reports">
+                <div class="report-card">
+                    <h3>📋 ميزان المراجعة</h3>
+                    <div class="report-grid">
+                        <div class="report-stat">
+                            <div class="report-stat-value" id="tbDebit">--</div>
+                            <div class="report-stat-label">المدين</div>
+                        </div>
+                        <div class="report-stat">
+                            <div class="report-stat-value" id="tbCredit">--</div>
+                            <div class="report-stat-label">الدائن</div>
+                        </div>
+                    </div>
+                    <button class="report-btn" id="btnGenTrialBalance">📋 توليد التقرير</button>
+                </div>
+                
+                <div class="report-card">
+                    <h3>📈 قائمة الدخل</h3>
+                    <div class="report-grid">
+                        <div class="report-stat">
+                            <div class="report-stat-value" id="isRevenue">--</div>
+                            <div class="report-stat-label">الإيرادات</div>
+                        </div>
+                        <div class="report-stat">
+                            <div class="report-stat-value" id="isExpenses">--</div>
+                            <div class="report-stat-label">المصروفات</div>
+                        </div>
+                    </div>
+                    <button class="report-btn" id="btnGenIncomeStmt">📈 توليد التقرير</button>
+                </div>
+                
+                <div class="report-card">
+                    <h3>🏛️ الميزانية العمومية</h3>
+                    <div class="report-grid">
+                        <div class="report-stat">
+                            <div class="report-stat-value" id="bsAssets">--</div>
+                            <div class="report-stat-label">الأصول</div>
+                        </div>
+                        <div class="report-stat">
+                            <div class="report-stat-value" id="bsLiab">--</div>
+                            <div class="report-stat-label">الخصوم + حقوق الملكية</div>
+                        </div>
+                    </div>
+                    <button class="report-btn" id="btnGenBalanceSheet">🏛️ توليد التقرير</button>
+                </div>
+            </div>
+            
+            <!-- Backup Tab -->
+            <div class="report-section" id="tab-backup">
+                <div class="report-card">
+                    <h3>💾 النسخ الاحتياطي</h3>
+                    <div class="backup-actions-grid">
+                        <button class="backup-action-btn" id="btnExportJSON">
+                            <span class="icon">📤</span>
+                            <span>تصدير JSON</span>
+                        </button>
+                        <button class="backup-action-btn" id="btnImportJSON">
+                            <span class="icon">📥</span>
+                            <span>استيراد JSON</span>
+                        </button>
+                        <button class="backup-action-btn" id="btnShareBackup">
+                            <span class="icon">📤</span>
+                            <span>مشاركة</span>
+                        </button>
+                        <button class="backup-action-btn" id="btnCopyBackup">
+                            <span class="icon">📋</span>
+                            <span>نسخ للحافظة</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="report-card">
+                    <h3>🔧 أدوات متقدمة</h3>
+                    <button class="report-btn" id="btnCompressBackup" style="margin-bottom: 8px;">🗜️ ضغط البيانات</button>
+                    <button class="report-btn" id="btnRebuildIndexes" style="background: linear-gradient(135deg, var(--purple), #6c3483);">🔄 إعادة بناء الفهارس</button>
+                </div>
+            </div>
+            
+            <!-- Analytics Tab -->
+            <div class="report-section" id="tab-analytics">
+                <div class="report-card">
+                    <h3>📦 تقييم المخزون</h3>
+                    <div class="report-grid">
+                        <div class="report-stat">
+                            <div class="report-stat-value" id="invTotalValue">--</div>
+                            <div class="report-stat-label">القيمة الإجمالية</div>
+                        </div>
+                        <div class="report-stat">
+                            <div class="report-stat-value" id="invProfit">--</div>
+                            <div class="report-stat-label">الربح المتوقع</div>
+                        </div>
+                    </div>
+                    <button class="report-btn" id="btnGenInventory">📦 توليد التقرير</button>
+                </div>
+                
+                <div class="report-card">
+                    <h3>👥 تحليل العملاء</h3>
+                    <div class="report-grid">
+                        <div class="report-stat">
+                            <div class="report-stat-value" id="arTotal">--</div>
+                            <div class="report-stat-label">إجمالي الذمم</div>
+                        </div>
+                        <div class="report-stat">
+                            <div class="report-stat-value" id="arOverdue">--</div>
+                            <div class="report-stat-label">المتأخرات</div>
+                        </div>
+                    </div>
+                    <button class="report-btn" id="btnGenAging">👥 تحليل التقادم</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div id="toastContainer"></div>
+
+<script>
+'''
+
+with open('/mnt/agents/output/ibnalsabrah-pos-ui-v4.1.html', 'a', encoding='utf-8') as f:
+    f.write(html_part2)
+
+print("Part 2 written successfully")
+print(f"Size: {len(html_part2):,} chars")
+<!-- في index.html الرئيسي -->
+<link rel="manifest" href="manifest.json">
+<script src="ibnalsabrah-core.js"></script>
+<script src="ibnalsabrah-backup.js"></script>
+<script src="ibnalsabrah-pos-ui-v4.1.html"></script> <!-- أو تضمينها -->
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('service-worker.js');
+  }
+</script>
